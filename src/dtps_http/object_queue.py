@@ -324,15 +324,9 @@ class ObjectQueue:
             logger.error(f"Could not unsubscribe {sub_id}: {e}")
 
     def get_data_ready(self, ds: DataSaved, inline_data: bool, content: bytes) -> DataReady:
-        available_interval = DEFAULT_DATA_AVAILABILITY_TIMEOUT
-        available_until = time.time() + available_interval
-
         # if content is None:
         #     content = self.blob_manager.get_blob(ds.digest)
 
-        actual_url = self.blob_manager.get_use_once_link_store(
-            ds.digest, content, ds.content_type, available_interval
-        )
         # available_until = self.blob_manager.extend_deadline(ds.digest, available_interval)
 
         # who = (self.name_for_blob_manager + '-request', self.request_counter)
@@ -345,6 +339,11 @@ class ObjectQueue:
             availability_ = []
         else:
             nchunks = 0
+            available_interval = DEFAULT_DATA_AVAILABILITY_TIMEOUT
+            available_until = time.time() + available_interval
+            actual_url = self.blob_manager.get_use_once_link_store(
+                ds.digest, content, ds.content_type, available_interval
+            )
             availability_ = [ResourceAvailability(url=actual_url, available_until=available_until)]
 
         data = DataReady(
